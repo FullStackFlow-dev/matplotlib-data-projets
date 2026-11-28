@@ -9,7 +9,7 @@
 [![Python](https://img.shields.io/badge/Python-3.13%20%7C%203.14%20%7C%203.15-3776AB?style=for-the-badge&logo=python&logoColor=white&labelColor=3776AB)](https://www.python.org/)
 [![NumPy](https://img.shields.io/badge/NumPy-2.5.5-013243?style=for-the-badge&logo=numpy&logoColor=white&labelColor=013243)](https://numpy.org/)
 [![pandas](https://img.shields.io/badge/pandas-3.1.1-150458?style=for-the-badge&logo=pandas&logoColor=white&labelColor=150458)](https://pandas.pydata.org/)
-[![Matplotlib](https://img.shields.io/badge/Matplotlib-3.11.2-11557C?style=for-the-badge&labelColor=11557C)](https://matplotlib.org/)
+[![Matplotlib](https://img.shields.io/badge/Matplotlib-3.11.2-11557C?style=for-the-badge&logo=matplotlib&logoColor=white&labelColor=11557C)](https://matplotlib.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Portfolio](https://img.shields.io/badge/Portfolio-Dakar%2C%20Sénégal-0ea5e9?logo=vercel&logoColor=white)](https://merphy-data-architect-kqextfs52-fullstackflow-devs-projects.vercel.app/)
 
@@ -150,6 +150,18 @@ matplotlib.use("Agg")   # aucun écran requis ; export via fig.savefig()
 - [ ] Pipeline **GitHub Actions** : exécution headless des scripts à chaque push
 - [ ] Publier un article associé dans la section **Écrits** du portfolio
 
+## Licence
+
+MIT - voir `LICENSE`. Données 100 % synthétiques : aucune donnée réelle ou confidentielle
+(même principe que le Data Lab : aucune connexion à une plateforme ou entreprise n'est utilisée).
+
+## Contact
+
+- **Portfolio :** [merphy-data-architect.vercel.app](https://merphy-data-architect.vercel.app)
+- **GitHub :** [FullStackFlow-dev](https://github.com/FullStackFlow-dev)
+- **Localisation :** Dakar, Sénégal
+- **Disponibilité :** ouvert aux opportunités en ingénierie de données, bases de données et développement Full-Stack
+
 ## 👤 Auteur
 
 **Merphy Mademba** - Ingénieur de données & architecte de bases de données · Dakar, Sénégal 🇸🇳
@@ -157,17 +169,18 @@ matplotlib.use("Agg")   # aucun écran requis ; export via fig.savefig()
 *Data · Architecture · Analytics - Des fondations solides pour mieux décider.*
 
 - 🌐 [Portfolio](https://merphy-data-architect-kqextfs52-fullstackflow-devs-projects.vercel.app/)
-- LinkedIn : [Merph-dev](https://www.linkedin.com/in/merph-dev) <!-- TODO: URL LinkedIn (lien du footer de ton portfolio) -->
-- GitHub : [FullStackFlow-dev](https://github.com/FullStackFlow-dev) <!-- TODO: URL GitHub -->
-- 📧 Email : [merphy.softwareengineer@gmail.com](merphy.softwareengineer@gmail.com>) <!-- TODO: email -->
+- **LinkedIn :** [Merph-dev](https://www.linkedin.com/in/merph-dev)
+- **GitHub :** [FullStackFlow-dev](https://github.com/FullStackFlow-dev)
+- 📧 **Email :** [merphy.softwareengineer@gmail.com](mailto:merphy.softwareengineer@gmail.com)
 
 **Formation continue :** Meta · IBM · Microsoft · DataCamp
+
 ✅ Certifié : Microsoft Python Developer · Data Engineer Python & SQL · PostgreSQL Administrator · Johns Hopkins (Coursera)
+
 🔄 En cours : IBM Data Engineering · Meta Database Engineer
 
-## Licence
+---
 
-MIT - voir `LICENSE`. Données 100 % synthétiques : aucune donnée réelle ou confidentielle
-(même principe que le Data Lab : aucune connexion à une plateforme ou entreprise n'est utilisée).
+<sub>Conçu et développé par Merphy.</sub>
 
 © 2026 - Merphy Mademba

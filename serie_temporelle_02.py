@@ -6,7 +6,7 @@ from hover_summaries import add_hover_summaries
 
 rng = np.random.default_rng(7)
 plt.rcParams.update({"axes.spines.top": False, "axes.spines.right": False,
-                     "axes.grid": True, "grid.alpha": 0.3, "axes.titleweight": "bold"})
+                    "axes.grid": True, "grid.alpha": 0.3, "axes.titleweight": "bold"})
 
 # --- Série : tendance + saisonnalité annuelle/hebdo + bruit + anomalies ---
 dates = pd.date_range("2025-01-01", "2026-11-24", freq="D")
