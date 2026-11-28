@@ -1,6 +1,6 @@
 <div align="center">
 
-#  matplotlib-data-projets
+#  Matplotlib-data-projets
 
 **7 scripts Python complets — analyse de données & ingénierie de données avec Matplotlib**
 
@@ -181,6 +181,4 @@ MIT - voir `LICENSE`. Données 100 % synthétiques : aucune donnée réelle ou c
 
 ---
 
-<sub>Conçu et développé par Merphy.</sub>
-
-© 2026 - Merphy Mademba
+<sub>© 2026 - Conçu et développé par Merphy Mademba (Merph-dev).</sub>

@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Merphy Mademba - Dashboards Data & Monitoring temps réel</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<style>
+:root{--bg:#0b1220;--panel:#111a2e;--border:#1e293b;--text:#e2e8f0;--muted:#94a3b8;
+--accent:#38bdf8;--green:#10b981;--amber:#f59e0b;--red:#ef4444;--violet:#8b5cf6}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px 28px;
+border-bottom:1px solid var(--border);background:var(--panel)}
+header h1{font-size:1.15rem} header h1 span{color:var(--accent);font-weight:400}
+.live{display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--green)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--green);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.25}}
+nav{display:flex;flex-wrap:wrap;gap:8px;padding:14px 28px;border-bottom:1px solid var(--border);
+background:var(--panel);align-items:center}
+.tab-btn{background:transparent;border:1px solid var(--border);color:var(--muted);
+padding:7px 14px;border-radius:999px;cursor:pointer;font-size:.82rem}
+.tab-btn:hover{color:var(--text);border-color:var(--accent)}
+.tab-btn.active{background:var(--accent);color:#0b1220;border-color:var(--accent);font-weight:600}
+nav label{margin-left:auto;font-size:.78rem;color:var(--muted);display:flex;gap:6px;align-items:center}
+.hint{margin:14px 28px 0;padding:10px 14px;border:1px dashed var(--border);border-radius:10px;
+color:var(--muted);font-size:.8rem;background:var(--panel)}
+main{padding:18px 28px;max-width:1400px;margin:auto}
+.tab{display:none}.tab.active{display:block}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:18px}
+.kpi{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px;transition:border-color .15s}
+.kpi:hover{border-color:var(--accent)}
+.kpi-label{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.kpi-value{font-size:1.7rem;font-weight:700;margin-top:6px;color:var(--accent)}
+.kpi-value.ok{color:var(--green)}.kpi-value.bad{color:var(--red)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px}
+.card h3{font-size:.9rem;margin-bottom:12px;color:var(--muted);font-weight:600}
+.chart-box{position:relative;height:300px}
+#log{list-style:none;font-family:Consolas,monospace;font-size:.78rem;margin-top:14px;
+background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px;max-height:180px;overflow:auto}
+#log li{padding:3px 0;color:var(--muted)} #log li.warn{color:var(--amber)} #log li.err{color:var(--red)}
+.tab h2{font-size:1.25rem;margin-bottom:6px}
+.tab p.desc{color:var(--muted);font-size:.85rem;margin-bottom:16px}
+img.dash{width:100%;border:1px solid var(--border);border-radius:12px;background:var(--panel)}
+.err{color:var(--amber);font-size:.85rem;padding:20px;border:1px dashed var(--amber);border-radius:12px}
+footer{padding:20px 28px;border-top:1px solid var(--border);color:var(--muted);font-size:.8rem;
+display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+footer a{color:var(--accent);text-decoration:none}
+/* ───────── INFO-BULLE GLOBALE ───────── */
+#tooltip{position:fixed;z-index:99;max-width:300px;background:rgba(15,23,42,.96);
+border:1px solid var(--accent);border-radius:10px;padding:10px 13px;font-size:.78rem;
+line-height:1.5;color:var(--text);pointer-events:none;opacity:0;transform:translateY(5px);
+transition:opacity .12s,transform .12s;box-shadow:0 10px 28px rgba(0,0,0,.55);backdrop-filter:blur(4px)}
+#tooltip.show{opacity:1;transform:translateY(0)}
+#tooltip .tt-title{display:block;color:var(--accent);font-weight:700;margin-bottom:4px}
+#tooltip .tt-value{display:block;margin-top:5px;color:var(--green);font-weight:600}
+[data-tip],[data-metric]{cursor:help}
+</style>
+</head>
+<body>
+
+<div id="tooltip" role="tooltip"></div>
+
+<header>
+  <h1 data-tip="Merphy Mademba - Ingénieur de données &amp; architecte de bases de données, Dakar (Sénégal).">
+      Merphy Mademba <span>· Ingénieur de données & architecte de bases de données</span></h1>
+  <div class="live" data-tip="Flux de démonstration généré côté navigateur (Chart.js), mis à jour chaque seconde. Aucune donnée réelle transmise.">
+      <div class="dot"></div> LIVE - flux simulé</div>
+</header>
+
+<nav>
+  <button class="tab-btn active" data-tab="live" data-tip="Vue temps réel : débit, latence, taux d'erreur et journal d'événements, rafraîchis chaque seconde.">Temps réel</button>
+  <button class="tab-btn" data-tab="eda"   data-tip="Figure Matplotlib statique — analyse exploratoire (script eda_dashboard_01.py).">EDA</button>
+  <button class="tab-btn" data-tab="ts"    data-tip="Figure Matplotlib statique — tendance, saisonnalité et anomalies (script serie_temporelle_02.py).">Séries temporelles</button>
+  <button class="tab-btn" data-tab="dist"  data-tip="Figure Matplotlib statique — violins, ECDF, QQ-plot (script distributions_03.py).">Distributions</button>
+  <button class="tab-btn" data-tab="etl"   data-tip="Figure Matplotlib statique — monitoring du pipeline ETL (script monitoring_etl_04.py).">Monitoring ETL</button>
+  <button class="tab-btn" data-tab="dq"    data-tip="Figure Matplotlib statique — rapport qualité des données (script data_quality_05.py).">Qualité</button>
+  <button class="tab-btn" data-tab="orch"  data-tip="Figure Matplotlib statique — Gantt du DAG et lignage Sankey (script orchestration_06.py).">Orchestration</button>
+  <label data-tip="Recharge les PNG toutes les 60 s : utile lorsqu'un pipeline (GitHub Actions / cron) régénère les figures côté serveur.">
+      <input type="checkbox" id="autoRefresh" checked> Auto-refresh figures (60 s)</label>
+</nav>
+
+<div class="hint">Survolez n'importe quel élément - carte KPI, courbe, point de données, figure, bouton - pour afficher sa description contextuelle et sa valeur actuelle.</div>
+
+<main>
+  <!-- ══════════ ONGLET TEMPS RÉEL ══════════ -->
+  <section id="tab-live" class="tab active">
+    <div class="kpis">
+      <div class="kpi" data-metric="debit"><div class="kpi-label">Débit instantané</div><div class="kpi-value" id="kDebit">—</div></div>
+      <div class="kpi" data-metric="lat"><div class="kpi-label">Latence</div><div class="kpi-value ok" id="kLat">—</div></div>
+      <div class="kpi" data-metric="err"><div class="kpi-label">Taux d'erreur</div><div class="kpi-value ok" id="kErr">—</div></div>
+      <div class="kpi" data-metric="rows"><div class="kpi-label">Lignes traitées (cumul)</div><div class="kpi-value" id="kRows">—</div></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h3 data-tip="Courbe du débit : survolez n'importe où pour lire la valeur exacte à cet horodatage (mode index).">Débit du flux (msg/s)</h3>
+        <div class="chart-box"><canvas id="chartDebit"></canvas></div></div>
+      <div class="card"><h3 data-tip="Courbe de latence comparée au seuil SLA de 200 ms : survolez un point pour sa valeur exacte.">Latence (ms) vs seuil 200 ms</h3>
+        <div class="chart-box"><canvas id="chartLat"></canvas></div></div>
+    </div>
+    <ul id="log" data-tip="Journal des événements : pics de latence (> 200 ms) et taux d'erreur (> 8 %) horodatés."><li>- journal des événements —</li></ul>
+  </section>
+
+  <!-- ══════════ ONGLETS FIGURES MATPLOTLIB ══════════ -->
+  <section id="tab-eda" class="tab">
+    <h2>Analyse exploratoire (EDA)</h2>
+    <p class="desc">Distributions, boxplots, corrélations et KPI - généré par <code>eda_dashboard_01.py</code></p>
+    <img class="dash" data-src="assets/01_eda_dashboard.png" src="assets/01_eda_dashboard.png" alt="Dashboard EDA"
+        data-tip="Dashboard EDA (6 panneaux) : distribution du CA avec moyenne/médiane, boxplots par région, scatter quantité vs CA avec régression, heatmap de corrélations, top produits et CA mensuel."
+        onerror="this.style.display='none';this.nextElementSibling.hidden=false">
+    <div class="err" hidden>Figure introuvable : exécute <code>python eda_dashboard_01.py</code> puis copie le PNG dans <code>assets/</code>.</div>
+  </section>
+  <section id="tab-ts" class="tab">
+    <h2>Séries temporelles & anomalies</h2>
+    <p class="desc">Tendance, saisonnalité, bande ±2σ, z-score - <code>serie_temporelle_02.py</code></p>
+    <img class="dash" data-src="assets/02_serie_temporelle.png" src="assets/02_serie_temporelle.png" alt="Séries temporelles"
+        data-tip="Série temporelle : moyenne glissante 7 j avec bande ±2σ, anomalies détectées par z-score (|z| > 3), saisonnalité hebdomadaire, heatmap année × mois et z-score des résidus."
+        onerror="this.style.display='none';this.nextElementSibling.hidden=false">
+    <div class="err" hidden>Figure introuvable : exécute <code>python serie_temporelle_02.py</code> puis copie le PNG dans <code>assets/</code>.</div>
+  </section>
+  <section id="tab-dist" class="tab">
+    <h2>Comparaison de distributions</h2>
+    <p class="desc">Violins, ECDF, QQ-plot, densités - <code>distributions_03.py</code></p>
+    <img class="dash" data-src="assets/03_distributions.png" src="assets/03_distributions.png" alt="Distributions"
+      data-tip="Comparaison de 3 versions d'API : violin plots (forme), ECDF pour lire p50/p95/p99, QQ-plot vs loi normale et densités superposées des latences."
+      onerror="this.style.display='none';this.nextElementSibling.hidden=false">
+    <div class="err" hidden>Figure introuvable : exécute <code>python distributions_03.py</code> puis copie le PNG dans <code>assets/</code>.</div>
+  </section>
+  <section id="tab-etl" class="tab">
+    <h2>Monitoring pipeline ETL</h2>
+    <p class="desc">Volumes, percentiles vs SLA, taux d'échec, heatmap - <code>monitoring_etl_04.py</code></p>
+    <img class="dash" data-src="assets/04_monitoring_etl.png" src="assets/04_monitoring_etl.png" alt="Monitoring ETL"
+        data-tip="Monitoring ETL hebdomadaire : volumes empilés par statut, percentiles p50/p95/p99 vs SLA 120 s, taux d'échec quotidien (seuil 8 %), donut des statuts, heatmap jour × heure des échecs et durée vs volume (log)."
+        onerror="this.style.display='none';this.nextElementSibling.hidden=false">
+    <div class="err" hidden>Figure introuvable : exécute <code>python monitoring_etl_04.py</code> puis copie le PNG dans <code>assets/</code>.</div>
+  </section>
+  <section id="tab-dq" class="tab">
+    <h2>Rapport qualité des données</h2>
+    <p class="desc">Manquants, outliers, doublons, fraîcheur - <code>data_quality_05.py</code></p>
+    <img class="dash" data-src="assets/05_data_quality.png" src="assets/05_data_quality.png" alt="Qualité des données"
+        data-tip="Rapport qualité : matrice des manquants, complétude par colonne (objectif 95 %), outliers IQR en échelle log, validation valides/invalides/manquants, doublons par jour et fraîcheur des tables (SLA 6 h)."
+        onerror="this.style.display='none';this.nextElementSibling.hidden=false">
+    <div class="err" hidden>Figure introuvable : exécute <code>python data_quality_05.py</code> puis copie le PNG dans <code>assets/</code>.</div>
+  </section>
+  <section id="tab-orch" class="tab">
+    <h2>Orchestration & lignage</h2>
+    <p class="desc">Gantt du DAG + Sankey de lignage - <code>orchestration_06.py</code></p>
+    <img class="dash" data-src="assets/06_orchestration.png" src="assets/06_orchestration.png" alt="Orchestration"
+        data-tip="Orchestration type Airflow : Gantt des 10 jobs avec dépendances (flèches) et statuts, plus diagramme Sankey du lignage (volumes entrants API/BD/fichiers → table propre + rejets)."
+        onerror="this.style.display='none';this.nextElementSibling.hidden=false">
+    <div class="err" hidden>Figure introuvable : exécute <code>python orchestration_06.py</code> puis copie le PNG dans <code>assets/</code>.</div>
+  </section>
+</main>
+
+<footer>
+  <span data-tip="Interface 100 % statique : déployable sur GitHub Pages ou Vercel sans serveur.">© 2026 - Conçu et développé par Merphy Mademba · Dakar, Sénégal</span>
+  <span><a href="https://merphy-data-architect-kqextfs52-fullstackflow-devs-projects.vercel.app/"
+    data-tip="Mon portfolio : Data Lab, projets MIRAH-BI, WAL Transit Engine, DWI, API FastAPI…">Portfolio</a>
+    · Données synthétiques reproductibles (seeds fixes)</span>
+</footer>
+
+<script>
+/* ═════════ 1. MOTEUR D'INFO-BULLES GLOBAL ═════════ */
+const METRICS = {
+  debit: { title: "Débit instantané",
+          desc:  "Messages traités par seconde par le flux (simulation type Kafka), fenêtre glissante de 60 s.",
+          unit:  " msg/s", get: () => Math.round(lastD).toLocaleString("fr-FR") },
+  lat:   { title: "Latence",
+          desc:  "Temps de traitement d'un message de bout en bout. Le SLA est rompu au-delà de 200 ms.",
+          unit:  " ms",    get: () => Math.round(lastL) },
+  err:   { title: "Taux d'erreur",
+          desc:  "Part de runs en échec ou retry sur la fenêtre glissante. Seuil d'alerte : 8 %.",
+          unit:  " %",     get: () => errRate.toFixed(1) },
+  rows:  { title: "Lignes traitées (cumul)",
+          desc:  "Total des messages ingérés depuis l'ouverture de la session — indicateur de volumétrie du pipeline.",
+          unit:  " lignes", get: () => totalRows.toLocaleString("fr-FR") },
+};
+const tip = document.getElementById("tooltip");
+let tipTarget = null;
+const tipHTML = el => {
+  const m = el.dataset.metric ? METRICS[el.dataset.metric] : null;
+  return m ? `<span class="tt-title">${m.title}</span>${m.desc}` +
+            `<span class="tt-value">Valeur actuelle : ${m.get()}${m.unit}</span>`
+          : el.dataset.tip;
+};
+document.addEventListener("mouseover", e => {
+  const el = e.target.closest("[data-tip],[data-metric]");
+  if (el === tipTarget) return;
+  tipTarget = el;
+  if (!el) return tip.classList.remove("show");
+  tip.innerHTML = tipHTML(el);
+  tip.classList.add("show");
+});
+document.addEventListener("mousemove", e => {
+  if (!tipTarget) return;
+  if (tipTarget.dataset.metric) tip.innerHTML = tipHTML(tipTarget);  // valeur live
+  const pad = 14, r = tip.getBoundingClientRect();
+  let x = e.clientX + pad, y = e.clientY + pad;
+  if (x + r.width  > innerWidth  - 8) x = e.clientX - r.width  - pad;
+  if (y + r.height > innerHeight - 8) y = e.clientY - r.height - pad;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+});
+window.addEventListener("blur",   () => { tipTarget = null; tip.classList.remove("show"); });
+window.addEventListener("scroll", () => { tipTarget = null; tip.classList.remove("show"); }, { passive: true });
+
+/* ═════════ 2. NAVIGATION & AUTO-REFRESH ═════════ */
+document.querySelectorAll(".tab-btn").forEach(btn => btn.addEventListener("click", () => {
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+  document.querySelectorAll(".tab").forEach(s => s.classList.toggle("active", s.id === "tab-" + btn.dataset.tab));
+}));
+setInterval(() => {
+  if (!document.getElementById("autoRefresh").checked) return;
+  document.querySelectorAll("img.dash").forEach(im => im.src = im.dataset.src + "?t=" + Date.now());
+}, 60000);
+
+/* ═════════ 3. SIMULATION TEMPS RÉEL ═════════ */
+const N = 60;
+const labels = [], dDebit = [], dLat = [];
+let t = 0, errRate = 4.2, totalRows = 1284502, lastD = 0, lastL = 0;
+const randn = () => (Math.random() + Math.random() + Math.random() - 1.5) * 2;
+const now   = () => new Date().toLocaleTimeString("fr-FR");
+function gen() {
+  t++;
+  const d = Math.max(0, 500 + 150 * Math.sin(t / 12) + randn() * 40);
+  let l = Math.max(5, 80 + 30 * Math.sin(t / 25) + randn() * 15), spike = false;
+  if (Math.random() < .04) { l += 120 + Math.random() * 90; spike = true; }
+  return { d, l, spike };
+}
+for (let i = N; i > 0; i--) {
+  const { d, l } = gen();
+  labels.push(new Date(Date.now() - i * 1000).toLocaleTimeString("fr-FR"));
+  dDebit.push(d); dLat.push(l);
+}
+lastD = dDebit.at(-1); lastL = dLat.at(-1);
+
+/* ═════════ 4. TOOLTIPS CHART.JS (courbes + points) ═════════ */
+const DESC = {
+  "msg/s":        "Débit du flux entrant : volume de messages ingérés par seconde.",
+  "Latence (ms)": "Temps de traitement de bout en bout du message à cet horodatage.",
+  "Seuil 200 ms": "Seuil d'alerte SLA (constant) : toute valeur au-dessus déclenche un événement au journal.",
+};
+const TT = {
+  backgroundColor: "rgba(15,23,42,.96)", borderColor: "#38bdf8", borderWidth: 1,
+  titleColor: "#38bdf8", bodyColor: "#e2e8f0", footerColor: "#94a3b8",
+  padding: 12, cornerRadius: 10, displayColors: false,
+  titleFont: { weight: "700" }, bodyFont: { size: 12 }, footerFont: { size: 11, style: "italic" },
+};
+const grid = { color: "#1e293b" }, ticks = { color: "#94a3b8", maxTicksLimit: 8 };
+const baseOpts = {
+  animation: false, responsive: true, maintainAspectRatio: false,
+  interaction: { mode: "index", intersect: false },   // survol n'importe où sur la courbe
+  hover:       { mode: "index", intersect: false },
+  scales: { x: { grid, ticks }, y: { grid, ticks } },
+  plugins: { legend: { labels: { color: "#e2e8f0" } } },
+};
+const chartDebit = new Chart(document.getElementById("chartDebit"), {
+  type: "line",
+  data: { labels, datasets: [{ label: "msg/s", data: dDebit, borderColor: "#38bdf8",
+    backgroundColor: "rgba(56,189,248,.15)", fill: true, pointRadius: 0, pointHoverRadius: 5,
+    pointHoverBackgroundColor: "#38bdf8", tension: .35 }] },
+  options: { ...baseOpts, plugins: { ...baseOpts.plugins, tooltip: { ...TT, callbacks: {
+    title:    it => " " + it[0].label,
+    label:    it => ` ${it.dataset.label} : ${Math.round(it.parsed.y).toLocaleString("fr-FR")} msg/s`,
+    afterLabel: it => DESC[it.dataset.label],
+    footer:   () => "Point de données survolé — valeur exacte à cet horodatage.",
+  } } } },
+});
+const chartLat = new Chart(document.getElementById("chartLat"), {
+  type: "line",
+  data: { labels, datasets: [
+    { label: "Latence (ms)", data: dLat, borderColor: "#f59e0b",
+      backgroundColor: "rgba(245,158,11,.12)", fill: true, pointRadius: 0, pointHoverRadius: 5,
+      pointHoverBackgroundColor: "#f59e0b", tension: .35 },
+    { label: "Seuil 200 ms", data: Array(N).fill(200), borderColor: "#ef4444",
+      borderDash: [6, 4], pointRadius: 0, pointHoverRadius: 4, fill: false }] },
+  options: { ...baseOpts, plugins: { ...baseOpts.plugins, tooltip: { ...TT, callbacks: {
+    title:    it => " " + it[0].label,
+    label:    it => it.dataset.label.startsWith("Seuil")
+                    ? " Seuil SLA : 200 ms (constant)"
+                    : ` ${it.dataset.label} : ${Math.round(it.parsed.y).toLocaleString("fr-FR")} ms`,
+    afterLabel: it => DESC[it.dataset.label],
+    footer:   it => it.some(i => i.parsed.y > 200 && !i.dataset.label.startsWith("Seuil"))
+                    ? "⚠️ SLA rompu à cet instant : latence supérieure au seuil."
+                    : "✅ SLA respecté à cet instant.",
+  } } } },
+});
+
+/* ═════════ 5. BOUCLE LIVE + KPI + JOURNAL ═════════ */
+function addLog(msg, cls = "") {
+  const ul = document.getElementById("log");
+  const li = document.createElement("li");
+  li.textContent = now() + " - " + msg; li.className = cls;
+  ul.prepend(li);
+  while (ul.children.length > 9) ul.removeChild(ul.lastChild);
+}
+function tick() {
+  const { d, l, spike } = gen();
+  lastD = d; lastL = l;
+  labels.push(now()); labels.shift();
+  dDebit.push(d); dDebit.shift();
+  dLat.push(l);   dLat.shift();
+  chartDebit.update("none"); chartLat.update("none");
+  totalRows += Math.round(d);
+  errRate = Math.min(12, Math.max(.4, errRate + (Math.random() - .5) * .6));
+  const kD = document.getElementById("kDebit"), kL = document.getElementById("kLat"),
+        kE = document.getElementById("kErr"),  kR = document.getElementById("kRows");
+  kD.textContent = Math.round(d).toLocaleString("fr-FR") + " msg/s";
+  kL.textContent = Math.round(l) + " ms";
+  kL.className = "kpi-value " + (l > 200 ? "bad" : "ok");
+  kE.textContent = errRate.toFixed(1) + " %";
+  kE.className = "kpi-value " + (errRate > 8 ? "bad" : "ok");
+  kR.textContent = totalRows.toLocaleString("fr-FR");
+  if (spike)        addLog("Pic de latence détecté : " + Math.round(l) + " ms (seuil 200 ms dépassé)", "err");
+  else if (errRate > 8) addLog("Taux d'erreur élevé : " + errRate.toFixed(1) + " %", "warn");
+  if (tipTarget && tipTarget.dataset.metric) tip.innerHTML = tipHTML(tipTarget); // tooltip live
+}
+tick(); setInterval(tick, 1000);
+addLog("Interface démarrée - flux de démonstration connecté");
+</script>
+</body>
+</html>
